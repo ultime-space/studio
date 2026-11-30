@@ -2,7 +2,7 @@
 
 > 定位：AI 可调用的协议、方法与错误语义。字段与预设内容由领域包定义，本文件不手抄。
 > 适用版本：0.5.x
-> 同步基线：0.4.x（手写；导出面或协议变化时同批更新）
+> 同步基线：0.5.x（手写；导出面或协议变化时同批更新）
 
 ---
 
@@ -15,6 +15,7 @@ import {
   exportConfig,
   normalizeConfig,
   assertContract,
+  applyDiagnosticFix,
 } from '@ultime/studio'
 ```
 
