@@ -48,6 +48,9 @@
     "cycles": "vp lint --import-plugin --deny=import/no-cycle src",
     "test": "vp test",
     "size": "size-limit --json",
+    "release:check": "node scripts/release-check.mjs",
+    "release:publish": "node scripts/release-check.mjs --publish",
+    "release:verify": "node scripts/release-check.mjs --verify",
     "prepublishOnly": "vp run check && vp run test && vp run build",
     "prepare": "vp config --no-agent"
   },
