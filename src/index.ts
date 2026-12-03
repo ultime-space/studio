@@ -42,12 +42,25 @@ export { defineConfigurator, matchesCondition } from './definition.ts'
 export type { NormalizeOptions } from './normalize.ts'
 export { coerceFieldValue, normalizeConfig } from './normalize.ts'
 
+export type { PresetSpec } from './preset.ts'
+export { definePreset } from './preset.ts'
+
+export type { RuleSpec } from './rules.ts'
+export { defineRules } from './rules.ts'
+
 export { applyDiagnosticFix, fieldDiagnostics, hasErrors, sortDiagnostics, validateConfig } from './diagnostics.ts'
 
 export type { ConfiguratorController, ConfiguratorOptions, ConfiguratorState, ResetOptions } from './controller.ts'
 export { createConfigurator } from './controller.ts'
 
-export type { PreviewModel, PreviewScenario } from './preview.ts'
+export type {
+  PreviewCell,
+  PreviewColumnType,
+  PreviewModel,
+  PreviewScenario,
+  PreviewTable,
+  PreviewTableColumn,
+} from './preview.ts'
 export { previewConfig } from './preview.ts'
 
 export { createLock, exportConfig, hashText } from './export.ts'

@@ -8,7 +8,14 @@
 import type { ConfiguratorDefinition } from './definition.ts'
 import type { PreviewModel } from './preview-types.ts'
 
-export type { PreviewModel, PreviewScenario } from './preview-types.ts'
+export type {
+  PreviewCell,
+  PreviewColumnType,
+  PreviewModel,
+  PreviewScenario,
+  PreviewTable,
+  PreviewTableColumn,
+} from './preview-types.ts'
 
 export function previewConfig<TConfig>(
   definition: ConfiguratorDefinition<TConfig>,

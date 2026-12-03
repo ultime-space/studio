@@ -1,6 +1,6 @@
 # @ultime/studio · AI 索引
 
-适用版本：0.5.x
+适用版本：0.6.x
 
 ## 去哪找
 
@@ -9,9 +9,10 @@
 
 ## 机器入口
 
-- 公共出口：`@ultime/studio` 的 `defineConfigurator` / `createConfigurator` / `exportConfig` / `normalizeConfig` / `assertContract` / `applyDiagnosticFix`
-- 契约测试：`assertContract(definition)`
+- 公共出口：`@ultime/studio` 的 `defineConfigurator` / `createConfigurator` / `exportConfig` / `normalizeConfig` / `assertContract` / `applyDiagnosticFix` / `defineRules` / `definePreset`
+- 契约测试：`assertContract(definition)`（含表格结构与预设校验）
 - 校验 / 导出：`createConfigurator` / `exportConfig`
+- 预览数据：`preview().css` 与导出同源；`preview().tables` 是只读表格数据，不进导出
 
 ## 边界
 

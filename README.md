@@ -34,6 +34,8 @@ AI 入口：[`llms.txt`](./llms.txt)（路由）与 [`SKILLS.md`](./SKILLS.md)�
 | 领域定义 | 各包 `src/studio/` | `fields` / `defaults` / `presets` / `validate` / `inspect` / `preview` / `export` |
 | UI | 上游自建 | 表单、预览宿主、下载、localStorage、剪贴板 |
 
+常用辅助：`defineRules` 把「读值 → 判断 → 诊断」写成声明并返回标准 `validate()`；`definePreset` 的预设可写完整快照，也可只写基于 defaults 的 patch；`PreviewModel.tables` 是只读表格数据，给 UI 渲染色阶 / 对比度审计 / 渐变采样，不进导出。
+
 ## 快速用法
 
 ```ts

@@ -1,7 +1,7 @@
 # 02 · 定义协议与确定性
 
 > 定位：定义协议、字段校验、诊断与导出的稳定口径。
-> 适用版本：0.5.x
+> 适用版本：0.6.x
 > 关系：架构见 [`01-architecture`](./01-architecture.md)；测试见 [`03-testing`](./03-testing.md)。
 
 ---
@@ -25,7 +25,13 @@
 | `serialize()` | 稳定 JSON（对象键排序），可直接落配置；不含派生值 |
 | `toURL()` / `fromURL()` | 纯编解码，版本随串走；不依赖 `btoa` / `Buffer` / localStorage |
 | `inspect()` | 只读派生值；不进 config、不进导出 |
-| `preview()` | `PreviewModel.css` 是主路径，必须与 `export()` 同源 |
+| `preview()` | `PreviewModel.css` 是主路径，必须与 `export()` 同源；`tables` 是只读表格数据，不承担渲染、不进导出 |
+
+## 辅助函数
+
+- `defineRules` 只收敛「读值 → 判断 → 诊断」：返回标准 `validate()`，`validate` 可异步；规则不承载类型、默认值或控件形态。
+- `definePreset` 的 `config` 与 `patch` 二选一；patch 在定义期基于 defaults 展开，运行时 `Preset.config` 仍是完整快照。
+- `PreviewModel.tables`：列 `type` 只是数据类型提示；每行必须覆盖全部列，缺值 `null`；分页、排序、对齐与密度归 UI。
 
 ## 诊断
 

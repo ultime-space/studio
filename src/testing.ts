@@ -203,6 +203,100 @@ function collectFixIssues<TConfig>(
   }
 }
 
+const COLUMN_TYPES = new Set(['text', 'number', 'color'])
+
+/** 预览表格是只读数据：严格检查结构，宿主不再判空。 */
+function collectTableIssues<TConfig>(
+  definition: ConfiguratorDefinition<TConfig>,
+  config: TConfig,
+  issue: (code: string, message: string, path?: string) => void,
+): void {
+  let tables: unknown
+  try {
+    tables = definition.preview?.(config)?.tables
+  } catch (error) {
+    issue('table/preview', `读取预览表格失败：${(error as Error).message}`)
+    return
+  }
+  if (tables === undefined) return
+  if (!Array.isArray(tables)) {
+    issue('table/shape', 'tables 必须是数组')
+    return
+  }
+
+  const ids = new Set<string>()
+  for (const [index, table] of tables.entries()) {
+    if (typeof table !== 'object' || table === null || Array.isArray(table)) {
+      issue('table/shape', `tables[${index}] 必须是对象`)
+      continue
+    }
+
+    const tableId = typeof table.id === 'string' && table.id ? table.id : `tables[${index}]`
+    if (typeof table.id !== 'string' || !table.id) issue('table/id', `${tableId}.id 必须是非空字符串`)
+    else if (ids.has(table.id)) issue('table/duplicate', `表格 id 重复：${table.id}`)
+    else ids.add(table.id)
+
+    if (typeof table.label !== 'string' || !table.label) issue('table/label', `${tableId} 缺少 label`)
+    if (table.note !== undefined && typeof table.note !== 'string') issue('table/note', `${tableId}.note 必须是字符串`)
+
+    if (table.group !== undefined) {
+      const groups = definition.groups ?? []
+      if (typeof table.group !== 'string' || !groups.some((group) => group.key === table.group)) {
+        issue('table/group', `${tableId} 的 group 未命中 groups：${String(table.group)}`)
+      }
+    }
+
+    if (!Array.isArray(table.columns) || table.columns.length === 0) {
+      issue('table/columns', `${tableId} 至少需要一列`)
+      continue
+    }
+
+    const keys = new Set<string>()
+    for (const [columnIndex, column] of table.columns.entries()) {
+      if (typeof column !== 'object' || column === null || Array.isArray(column)) {
+        issue('table/column', `${tableId}.columns[${columnIndex}] 必须是对象`)
+        continue
+      }
+      if (typeof column.key !== 'string' || !column.key) {
+        issue('table/column', `${tableId}.columns[${columnIndex}].key 必须是非空字符串`)
+      } else if (keys.has(column.key)) {
+        issue('table/column', `${tableId} 列 key 重复：${column.key}`)
+      } else {
+        keys.add(column.key)
+      }
+      if (typeof column.label !== 'string' || !column.label) {
+        issue('table/column', `${tableId}.columns[${columnIndex}] 缺少 label`)
+      }
+      if (column.type !== undefined && !COLUMN_TYPES.has(column.type as string)) {
+        issue('table/column', `${tableId}.columns[${columnIndex}].type 非法：${String(column.type)}`)
+      }
+    }
+
+    if (!Array.isArray(table.rows)) {
+      issue('table/rows', `${tableId}.rows 必须是数组`)
+      continue
+    }
+
+    for (const [rowIndex, row] of table.rows.entries()) {
+      if (typeof row !== 'object' || row === null || Array.isArray(row)) {
+        issue('table/row', `${tableId}.rows[${rowIndex}] 必须是对象`)
+        continue
+      }
+      for (const key of keys) {
+        if (!Object.hasOwn(row, key)) issue('table/row', `${tableId}.rows[${rowIndex}] 缺少列：${key}`)
+      }
+      for (const key of Object.keys(row)) {
+        if (!keys.has(key)) issue('table/row', `${tableId}.rows[${rowIndex}] 存在未声明列：${key}`)
+      }
+      for (const [key, value] of Object.entries(row)) {
+        if (value === null || typeof value === 'string') continue
+        if (typeof value === 'number' && Number.isFinite(value)) continue
+        issue('table/value', `${tableId}.rows[${rowIndex}].${key} 只能是 string / number / null`)
+      }
+    }
+  }
+}
+
 async function collectBehaviorIssues<TConfig>(
   definition: ConfiguratorDefinition<TConfig>,
   options: ContractOptions,
@@ -256,6 +350,7 @@ async function collectBehaviorIssues<TConfig>(
 
   checkReadOnly('inspect', definition.inspect?.bind(definition), defaults, issue)
   checkReadOnly('preview', definition.preview?.bind(definition), defaults, issue)
+  collectTableIssues(definition, defaults, issue)
 
   if (options.export !== false) {
     try {
@@ -273,7 +368,18 @@ async function collectBehaviorIssues<TConfig>(
 
   for (const preset of definition.presets ?? []) {
     try {
-      normalizeConfig(definition, preset.config)
+      const normalized = normalizeConfig(definition, preset.config)
+      const fieldIssues = fieldDiagnostics(definition, normalized).filter((item) => item.level === 'error')
+      if (fieldIssues.length) {
+        issue('preset/fields', `预设 ${preset.id} 字段校验失败：${fieldIssues.map((item) => item.code).join('、')}`)
+      }
+      const diagnostics = await validateConfig(definition, normalized, { mode: 'export' })
+      if (hasErrors(diagnostics)) {
+        issue(
+          'preset/validate',
+          `预设 ${preset.id} 存在 error 级诊断：${diagnostics.map((item) => item.code).join('、')}`,
+        )
+      }
     } catch (error) {
       issue('preset/config', `预设 ${preset.id} 无法规范化：${(error as Error).message}`)
     }
