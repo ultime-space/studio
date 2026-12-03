@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.6.0 - 2026-12-04
+
+### Added
+
+- `PreviewModel.tables`：只读表格数据（`PreviewTable` / `PreviewTableColumn`），给 UI 渲染色阶、对比度审计与渐变采样；不进 config 与导出。
+- `defineRules(rules)`：把规则的读值、条件与异步校验收敛成标准 `validate()`，支持 `path` / `when` / `code` / `message` / `hint` / `level`。
+- `definePreset(defaults, spec)`：预设可写完整快照，也可只写基于默认值的 patch，定义期展开。
+- 契约测试新增表格结构检查（id / 列 key 唯一、行覆盖全部列、单元格类型、`group` 命中）与预设字段 / 领域校验。
+
 ## 0.5.0 - 2026-11-28
 
 ### Added
